@@ -1,54 +1,55 @@
-# `Array.fromAsync` polyfill
-TC39 is considering a new standard [**`Array.fromAsync`** convenience
-method][Array.fromAsync]. This is a standalone polyfill for that.
+# array.fromasync <sup>[![Version Badge][npm-version-svg]][package-url]</sup>
 
-[Array.fromAsync]: https://github.com/tc39/proposal-array-from-async
+[![github actions][actions-image]][actions-url]
+[![coverage][codecov-image]][codecov-url]
+[![License][license-image]][license-url]
+[![Downloads][downloads-image]][downloads-url]
 
-## Requirements
-This polyfill requires ES 2018 (which must include [support for async
-iterators][]).
+[![npm badge][npm-badge-png]][package-url]
 
-[support for async iterators]: https://kangax.github.io/compat-table/es2016plus/#test-Asynchronous_Iterators
+ES spec-compliant shim for `Array.fromAsync`. Invoke its "shim" method to shim `Array.fromAsync` if it is unavailable or noncompliant. **Note**: a global `Promise` must already exist: the [es6-shim](https://github.com/es-shims/es6-shim) is recommended.
 
-## Installation
-In Node:
-```bash
-npm install array-from-async
-```
-…then:
+This package implements the [es-shim API](https://github.com/es-shims/api) interface. It works in an ES3-supported environment that has `Promise` available globally, and complies with the [spec](https://tc39.es/ecma262/#sec-array.fromasync).
+
+Most common usage:
 ```js
-import fromAsync from 'array-from-async';
+var assert = require('assert');
+var fromAsync = require('array.fromasync');
+
+fromAsync([1, Promise.resolve(2), 3]).then(function (result) {
+	assert.deepEqual(result, [1, 2, 3]);
+});
+
+fromAsync({ length: 2, 0: 'a', 1: 'b' }, function (x) {
+	return x.toUpperCase();
+}).then(function (result) {
+	assert.deepEqual(result, ['A', 'B']);
+});
+
+fromAsync.shim(); // will be a no-op if not needed
+
+Array.fromAsync([1, 2]).then(function (result) {
+	assert.deepEqual(result, [1, 2]);
+});
 ```
 
-In web browsers or Deno:
-```
-import fromAsync from '//unpkg.com/array-from-async';
-```
+## Tests
+Simply clone the repo, `npm install`, and run `npm test`
 
-## Description
-This is a **standalone implementation** of the proposed `Array.fromAsync`
-function. Unlike typical polyfills/shims, it does not mutate the global Array
-constructor; instead, it exports an equivalent function.
-
-Similarly to **[`Array.from`][]**,
-**`fromAsync`** would be a **static method**
-of the `Array` built-in class, with **one required argument**
-and **two optional arguments**: `(items, mapfn, thisArg)`.
-
-But instead of converting an **iterable** to an array,
-it converts an **async iterable** to a **promise**
-that will resolve to an array.
-
-```js
-async function * f () {
-  for (let i = 0; i < 4; i++)
-    yield i * 2;
-}
-
-// Resolves to `[0, 2, 4, 6]`.
-await fromAsync(f());
-```
-
-[`Array.from`]: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/from
-
-For more information, see the [Array.fromAsync][] explainer.
+[package-url]: https://npmjs.com/package/array.fromasync
+[npm-version-svg]: http://versionbadg.es/es-shims/Array.fromAsync.svg
+[deps-svg]: https://david-dm.org/es-shims/Array.fromAsync.svg
+[deps-url]: https://david-dm.org/es-shims/Array.fromAsync
+[dev-deps-svg]: https://david-dm.org/es-shims/Array.fromAsync/dev-status.svg
+[dev-deps-url]: https://david-dm.org/es-shims/Array.fromAsync#info=devDependencies
+[testling-svg]: https://ci.testling.com/es-shims/Array.fromAsync.png
+[testling-url]: https://ci.testling.com/es-shims/Array.fromAsync
+[npm-badge-png]: https://nodei.co/npm/array.fromasync.png?downloads=true&stars=true
+[license-image]: http://img.shields.io/npm/l/array.fromasync.svg
+[license-url]: LICENSE
+[downloads-image]: http://img.shields.io/npm/dm/array.fromasync.svg
+[downloads-url]: http://npm-stat.com/charts.html?package=array.fromasync
+[codecov-image]: https://codecov.io/gh/es-shims/Array.fromAsync/branch/main/graphs/badge.svg
+[codecov-url]: https://app.codecov.io/gh/es-shims/Array.fromAsync/
+[actions-image]: https://img.shields.io/github/check-runs/es-shims/Array.fromAsync/main
+[actions-url]: https://github.com/es-shims/Array.fromAsync/actions
